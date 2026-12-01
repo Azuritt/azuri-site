@@ -62,11 +62,11 @@ html{scroll-padding-top:78px}
  .lux-home .hero>picture{position:absolute;inset:0}
  .lux-home .hero>picture>img{height:100%;object-fit:cover;object-position:46% top}
  .lux-home .hero:after{background:linear-gradient(180deg,transparent 43%,#241a154d 64%,#241a15db 100%)}
- .lux-home .hero .hero-text{justify-content:flex-end;padding:0 6% clamp(22px,7vw,40px)}
+ .lux-home .hero .hero-text{align-items:center;text-align:center;justify-content:flex-end;padding:0 6% clamp(22px,7vw,40px)}
  .lux-home .hero .hero-text>.eyebrow{font-size:8px;margin-bottom:12px}
  .lux-home .hero .hero-text>h1{font-size:clamp(34px,9vw,48px);max-width:300px;margin-bottom:10px}
  .lux-home .hero .hero-text>p:not(.eyebrow){font-size:21px!important}
- .lux-home .hero .button.light{margin-top:22px;padding:13px 22px}
+ .lux-home .hero .button.light{align-self:center;margin-top:22px;padding:13px 22px}
  dialog.azuri-menu{padding:22px 26px 28px}
 }
 @media(prefers-reduced-motion:reduce){dialog.azuri-menu[open]{animation:none}}
