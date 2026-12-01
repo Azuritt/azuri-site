@@ -114,7 +114,9 @@ if($('orderForm')){
   // Hold this selection steady while the server validates and saves the order.
   for(const field of e.target.querySelectorAll('input,select'))field.disabled=true;
   try{
-   const result=await api('/rest/v1/rpc/place_order',{method:'POST',body:JSON.stringify({request_id:orderRequestId,customer,bag:cart})});
+   let customerHeaders={};
+   if(window.supabase){const client=window.supabase.createClient(config.supabaseUrl,config.anonKey,{auth:{storageKey:'azuri-customer-auth',flowType:'pkce'}});const {data,error}=await client.auth.getSession();if(error)throw Error('Unable to verify your account. Please refresh checkout.');if(data.session){const verified=await client.auth.getUser();if(verified.error)throw Error('Please sign in again before placing your order.');customerHeaders.Authorization='Bearer '+data.session.access_token;}}
+   const result=await api('/rest/v1/rpc/place_order',{method:'POST',headers:customerHeaders,body:JSON.stringify({request_id:orderRequestId,customer,bag:cart})});
    const receipt={...submitted,...result};
    cart=[];saveBag();
    $('orderForm').innerHTML=`<h2>Request received.</h2><p>Your reference is <strong>${esc(result.id)}</strong>.</p><p>No payment has been taken. Azuri will contact you to confirm payment and delivery.</p><a class="button" href="index.html">Return to collection</a>`;
