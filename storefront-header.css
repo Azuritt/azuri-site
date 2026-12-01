@@ -58,10 +58,11 @@ html{scroll-padding-top:78px}
  body:not(.admin-page)>header.azuri-header .header-account{display:none}
  dialog.azuri-menu nav .mobile-menu-account{display:block}
  body:not(.admin-page)>header.azuri-header #bag{gap:6px;font-size:9px}
- .lux-home .hero{height:calc(100svh - 60px);min-height:0}
+ .lux-home .hero{height:min(calc(100svh - 60px), 160vw);min-height:0}
  .lux-home .hero>picture{position:absolute;inset:0}
- .lux-home .hero>picture>img{height:100%;object-fit:cover;object-position:60% 0}
- .lux-home .hero .hero-text{padding:0 6%}
+ .lux-home .hero>picture>img{height:100%;object-fit:cover;object-position:46% top}
+ .lux-home .hero:after{background:linear-gradient(180deg,transparent 43%,#241a154d 64%,#241a15db 100%)}
+ .lux-home .hero .hero-text{justify-content:flex-end;padding:0 6% clamp(22px,7vw,40px)}
  .lux-home .hero .hero-text>.eyebrow{font-size:8px;margin-bottom:12px}
  .lux-home .hero .hero-text>h1{font-size:clamp(34px,9vw,48px);max-width:300px;margin-bottom:10px}
  .lux-home .hero .hero-text>p:not(.eyebrow){font-size:21px!important}
