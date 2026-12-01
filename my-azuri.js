@@ -17,6 +17,23 @@ function orderElement(tag, className, text) {
   return element;
 }
 
+const deliveryStages = ['Order received', 'Preparing', 'Out for delivery', 'Delivered'];
+
+function renderDeliveryProgress(order) {
+  const current = Math.max(0, deliveryStages.indexOf(order.delivery_status));
+  const progress = orderElement('section', 'delivery-progress');
+  const heading = orderElement('h4', 'delivery-heading', 'Delivery progress');
+  const steps = orderElement('ol', 'delivery-steps');
+  for (const [index, stage] of deliveryStages.entries()) {
+    const step = orderElement('li', 'delivery-step', stage);
+    if (index <= current) step.dataset.reached = 'true';
+    if (index === current) step.setAttribute('aria-current', 'step');
+    steps.append(step);
+  }
+  progress.append(heading, steps);
+  return progress;
+}
+
 function renderOrder(order) {
   const card = orderElement('article', 'order-entry');
   const header = orderElement('header', 'order-header');
@@ -35,6 +52,7 @@ function renderOrder(order) {
   if (Object.hasOwn(statusLabel, status)) badge.dataset.status = status;
   header.append(reference, badge);
   card.append(header);
+  if (status !== 'cancelled' && status !== 'canceled') card.append(renderDeliveryProgress(order));
 
   if (Array.isArray(order.items) && order.items.length) {
     const items = orderElement('ul', 'order-items');
@@ -65,7 +83,7 @@ async function loadOrders(userId) {
   status.textContent = 'Loading orders…';
   try {
     const { data, error } = await db.from('orders')
-      .select('id,items,total,status,created_at')
+      .select('id,items,total,status,created_at,delivery_status')
       .eq('user_id', userId)
       .order('created_at', { ascending: false });
     if (generation !== orderGeneration) return;
