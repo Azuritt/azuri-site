@@ -7,7 +7,8 @@ body:not(.admin-page)>header.azuri-header .azuri-menu-toggle{grid-column:1;grid-
 .azuri-menu-toggle svg{display:none}
 .azuri-header .bag-count{display:inline-flex;align-items:center;gap:1px}
 body:not(.admin-page)>header.azuri-header .header-actions{grid-column:3;grid-row:1;justify-self:end;display:flex;align-items:center;gap:14px}
-body:not(.admin-page)>header.azuri-header .header-account{display:inline-flex;align-items:center;justify-content:center;min-width:44px;min-height:44px;color:inherit;font:400 10px/1 Inter,Arial,sans-serif;letter-spacing:.08em;text-transform:uppercase;text-decoration:none;white-space:nowrap}
+body:not(.admin-page)>header.azuri-header .header-account{display:inline-flex;align-items:center;justify-content:center;gap:4px;min-width:44px;min-height:44px;color:inherit;font:400 10px/1 Inter,Arial,sans-serif;letter-spacing:.08em;text-transform:uppercase;text-decoration:none;white-space:nowrap}
+body:not(.admin-page)>header.azuri-header .header-account svg{width:14px;height:14px;flex:none}
 body:not(.admin-page)>header.azuri-header .header-account:hover{text-decoration:underline;text-underline-offset:.3em}
 body:not(.admin-page)>header.azuri-header #bag{display:inline-flex;align-items:center;justify-content:flex-end;gap:8px;min-height:44px;min-width:44px;padding:0;margin:0;border:0;color:inherit;font:400 10px/1 Inter,Arial,sans-serif;letter-spacing:.08em;white-space:nowrap}
 body:not(.admin-page)>header.azuri-header #bag svg{width:21px;height:23px;flex:none}
@@ -65,6 +66,11 @@ html{scroll-padding-top:78px}
  .lux-home .hero .hero-text>p:not(.eyebrow){font-size:21px!important}
  .lux-home .hero .button.light{margin-top:22px;padding:13px 22px}
  dialog.azuri-menu{padding:22px 26px 28px}
+}
+@media(max-width:375px){
+ body:not(.admin-page)>header.azuri-header .brand{width:76px}
+ body:not(.admin-page)>header.azuri-header .header-actions{gap:3px}
+ body:not(.admin-page)>header.azuri-header #bag svg{width:18px}
 }
 @media(prefers-reduced-motion:reduce){dialog.azuri-menu[open]{animation:none}}
 
