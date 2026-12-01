@@ -17,7 +17,26 @@ function orderElement(tag, className, text) {
   return element;
 }
 
-const deliveryStages = ['Order received', 'Preparing', 'Out for delivery', 'Delivered'];
+const deliveryIcons = new Map([
+  ['Order received', 'M7 3h10v18l-2.5-2L12 21l-2.5-2L7 21V3Zm3 5h4m-4 4h4'],
+  ['Preparing', 'M4 7l8-4 8 4v10l-8 4-8-4V7Zm0 0 8 4 8-4m-8 4v10M8 5l8 4'],
+  ['Out for delivery', 'M2 6h12v11H2Zm12 4h4l4 4v3h-8m4-7v4h4M8 17a2 2 0 1 1-4 0 2 2 0 0 1 4 0Zm12 0a2 2 0 1 1-4 0 2 2 0 0 1 4 0Z'],
+  ['Delivered', 'M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0Zm-13 0 3 3 5-6'],
+]);
+const deliveryStages = [...deliveryIcons.keys()];
+
+function deliveryIcon(stage) {
+  const ns = 'http://www.w3.org/2000/svg';
+  const icon = document.createElementNS(ns, 'svg');
+  icon.setAttribute('class', 'delivery-stage-icon');
+  icon.setAttribute('viewBox', '0 0 24 24');
+  icon.setAttribute('aria-hidden', 'true');
+  icon.setAttribute('focusable', 'false');
+  const path = document.createElementNS(ns, 'path');
+  path.setAttribute('d', deliveryIcons.get(stage));
+  icon.append(path);
+  return icon;
+}
 
 function renderDeliveryProgress(order) {
   const current = Math.max(0, deliveryStages.indexOf(order.delivery_status));
@@ -25,7 +44,8 @@ function renderDeliveryProgress(order) {
   const heading = orderElement('h4', 'delivery-heading', 'Delivery progress');
   const steps = orderElement('ol', 'delivery-steps');
   for (const [index, stage] of deliveryStages.entries()) {
-    const step = orderElement('li', 'delivery-step', stage);
+    const step = orderElement('li', 'delivery-step');
+    step.append(deliveryIcon(stage), orderElement('span', 'delivery-stage-label', stage));
     if (index <= current) step.dataset.reached = 'true';
     if (index === current) step.setAttribute('aria-current', 'step');
     steps.append(step);
