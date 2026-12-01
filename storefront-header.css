@@ -27,6 +27,7 @@ dialog.azuri-menu::backdrop{background:#241a1575;backdrop-filter:blur(3px);-webk
 .azuri-menu-close svg{width:21px;height:21px}
 dialog.azuri-menu nav{display:flex;flex-direction:column;align-items:stretch;gap:0;margin:38px 0;padding:0;border:0}
 dialog.azuri-menu nav a{display:block;padding:18px 0;margin:0;color:#472c1e;font:400 36px/1.2 'Cormorant Garamond',Georgia,serif;letter-spacing:0;text-transform:none;border-bottom:1px solid #472c1e15}
+dialog.azuri-menu nav .mobile-menu-account{display:none}
 dialog.azuri-menu nav a:hover{color:#84644c}
 .azuri-menu-signature{margin:auto 0 0;padding-top:32px;font:italic 19px/1.5 'Cormorant Garamond',Georgia,serif;color:#806853}
 .azuri-menu-signature small{display:block;margin-top:16px;font:8px/1.6 Inter,Arial,sans-serif;letter-spacing:.16em}
@@ -50,13 +51,13 @@ html{scroll-padding-top:78px}
  .lux-home .hero>picture>img{display:block;width:100%;height:100%;max-height:none;object-fit:cover;object-position:center top;animation:none}
 }
 @media(max-width:750px){
- body:not(.admin-page)>header.azuri-header{height:60px;min-height:60px;grid-template-rows:60px;padding:0 3%;gap:6px}
- body:not(.admin-page)>header.azuri-header .brand{width:clamp(88px,26vw,116px);height:60px}
- body:not(.admin-page)>header.azuri-header .brand img{width:100%;height:40px}
+ body:not(.admin-page)>header.azuri-header{height:60px;min-height:60px;grid-template-rows:60px;padding:0 5%;gap:12px}
+ body:not(.admin-page)>header.azuri-header .brand{width:116px;height:60px}
+ body:not(.admin-page)>header.azuri-header .brand img{width:116px;height:40px}
  body:not(.admin-page)>header.azuri-header .azuri-menu-toggle{gap:8px;font-size:9px;letter-spacing:.08em}
- body:not(.admin-page)>header.azuri-header .header-actions{gap:5px}
- body:not(.admin-page)>header.azuri-header .header-account{font-size:9px}
- body:not(.admin-page)>header.azuri-header #bag{gap:4px;font-size:9px}
+ body:not(.admin-page)>header.azuri-header .header-account{display:none}
+ dialog.azuri-menu nav .mobile-menu-account{display:block}
+ body:not(.admin-page)>header.azuri-header #bag{gap:6px;font-size:9px}
  .lux-home .hero{height:calc(100svh - 60px);min-height:0}
  .lux-home .hero>picture{position:absolute;inset:0}
  .lux-home .hero>picture>img{height:100%;object-fit:cover;object-position:60% 0}
@@ -66,11 +67,6 @@ html{scroll-padding-top:78px}
  .lux-home .hero .hero-text>p:not(.eyebrow){font-size:21px!important}
  .lux-home .hero .button.light{margin-top:22px;padding:13px 22px}
  dialog.azuri-menu{padding:22px 26px 28px}
-}
-@media(max-width:375px){
- body:not(.admin-page)>header.azuri-header .brand{width:76px}
- body:not(.admin-page)>header.azuri-header .header-actions{gap:3px}
- body:not(.admin-page)>header.azuri-header #bag svg{width:18px}
 }
 @media(prefers-reduced-motion:reduce){dialog.azuri-menu[open]{animation:none}}
 
