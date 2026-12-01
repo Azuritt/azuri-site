@@ -2,7 +2,8 @@ import webpush from 'npm:web-push@3.6.7';
 
 const base = (Deno.env.get('SUPABASE_URL') || '').replace(/\/$/, '');
 const serviceKey = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY') || '';
-const origins = new Set(['https://shopazuri.com','https://www.shopazuri.com']);
+const adminUrl = 'https://shopazuri.com/admin.html';
+const origins = new Set([new URL(adminUrl).origin,'https://www.shopazuri.com']);
 const headers = {apikey:serviceKey,Authorization:'Bearer '+serviceKey,'Content-Type':'application/json'};
 async function db(path:string, method='GET', body?:unknown) {
  const response = await fetch(base+'/rest/v1/'+path,{method,headers,body:body===undefined?undefined:JSON.stringify(body)});
@@ -42,7 +43,7 @@ async function dispatch(config:any) {
    code=await send(job.subscription,{
     title:'Azuri · New order',
     body:'TT$'+Number(job.total).toLocaleString('en-TT',{minimumFractionDigits:2,maximumFractionDigits:2})+' · '+job.item_count+' item'+(job.item_count===1?'':'s')+'\nReference '+job.order_id.slice(0,8).toUpperCase(),
-    tag:'azuri-order-'+job.order_id,url:'/admin.html?order='+job.order_id+'#ordersPanel',
+    tag:'azuri-order-'+job.order_id,url:adminUrl+'?order='+encodeURIComponent(job.order_id)+'#ordersPanel',
    },config,job.order_id.replace(/-/g,''));
   } catch { code=0; }
   if(code===404||code===410) {await db('azuri_push_devices?id=eq.'+job.device_id,'DELETE');return;}
@@ -108,7 +109,7 @@ Deno.serve(async(req:Request)=>{
   if(device.last_test_at && Date.now()-new Date(device.last_test_at).getTime()<15000)return reply({error:'Please wait a few seconds before testing again.'},429);
   await db('azuri_push_devices?'+filter,'PATCH',{last_test_at:new Date().toISOString()});
   const config=await db('rpc/azuri_push_config','POST',{});
-  const code=await send(device.subscription,{title:'Azuri · Notifications ready',body:'New order alerts are connected on this device.',tag:'azuri-push-test',url:'/admin.html#overview'},config,'azuri-push-test');
+  const code=await send(device.subscription,{title:'Azuri · Notifications ready',body:'New order alerts are connected on this device.',tag:'azuri-push-test',url:adminUrl+'#overview'},config,'azuri-push-test');
   if(code===404||code===410) {await db('azuri_push_devices?'+filter,'DELETE');return reply({error:'This subscription has expired. Enable notifications again.'},410);}
   if(code<200||code>=300)return reply({error:'The notification service could not accept the test. Please try again.'},502);
   return reply({accepted:true});
