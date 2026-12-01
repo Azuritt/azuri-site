@@ -98,9 +98,55 @@ p { margin: 12px 0 0; }
 .panel-icon svg { width: 25px; height: 25px; }
 .preference-panel { background: #f1e9db; }
 .preference-panel .panel-icon { background: #e9dcc8; }
-#ordersList, #accountEmail { margin: 20px 0 12px; color: var(--muted); overflow-wrap: anywhere; }
-.order-entry { border-top: 1px solid var(--line); padding: 16px 0; }
-.order-entry p { margin: 4px 0; }
+#accountEmail { margin: 20px 0 12px; color: var(--muted); overflow-wrap: anywhere; }
+.orders-panel { grid-column: 1 / -1; padding: 0; }
+.orders-panel > summary {
+  padding: clamp(20px, 4vw, 30px) clamp(22px, 4vw, 36px);
+  list-style: none;
+  cursor: pointer;
+}
+.orders-panel > summary::-webkit-details-marker { display: none; }
+.orders-panel > summary:hover { background: #f6efe4; }
+.orders-chevron { flex-shrink: 0; margin-left: auto; }
+.orders-panel[open] .orders-chevron { transform: rotate(180deg); }
+.orders-body {
+  padding: clamp(16px, 3vw, 24px) clamp(22px, 4vw, 36px);
+  border-top: 1px solid var(--line);
+  background: #f4efe6;
+}
+#ordersStatus { margin: 0 0 12px; color: var(--muted); }
+#ordersStatus:empty, #ordersList:empty { display: none; }
+#ordersList { display: grid; gap: 16px; margin-bottom: 18px; }
+.order-entry { border: 1px solid var(--line); background: var(--paper); }
+.order-header, .order-item, .order-total {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 12px;
+  padding: 14px clamp(12px, 3vw, 22px);
+}
+.order-header { flex-wrap: wrap; align-items: center; }
+.order-reference, .order-item-description { min-width: 0; overflow-wrap: anywhere; }
+.order-id { margin: 0; font: 400 23px/1.2 var(--display); }
+.order-date, .order-variant, .order-quantity { color: var(--muted); font-size: 13px; }
+.order-status {
+  max-width: 100%;
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: #ede8df;
+  color: #594838;
+  font-size: 12px;
+  overflow-wrap: anywhere;
+}
+.order-status[data-status="paid"] { color: #365039; background: #e6eee2; }
+.order-status[data-status="pending"] { color: #735215; background: #f6ebcc; }
+.order-status:is([data-status="cancelled"], [data-status="canceled"]) { color: #803d35; background: #f4e3df; }
+.order-items { margin: 0; padding: 0; list-style: none; }
+.order-item, .order-total { border-top: 1px solid var(--line); }
+.order-variant { display: block; }
+.order-quantity { flex-shrink: 0; }
+.order-total { background: #f7f2e9; }
+.order-total strong { text-align: right; white-space: nowrap; }
 
 label { display: block; margin: 16px 0 5px; font-size: 13px; }
 input {
