@@ -96,22 +96,35 @@ p { margin: 12px 0 0; }
   background: #f0e8da;
 }
 .panel-icon svg { width: 25px; height: 25px; }
-.preference-panel { background: #f1e9db; }
+.preference-panel { grid-column: 1 / -1; background: #f1e9db; }
 .preference-panel .panel-icon { background: #e9dcc8; }
 #accountEmail { margin: 20px 0 12px; color: var(--muted); overflow-wrap: anywhere; }
-.orders-panel { grid-column: 1 / -1; padding: 0; }
+.orders-panel { grid-column: 1 / -1; min-width: 0; }
 .orders-panel > summary {
-  padding: clamp(20px, 4vw, 30px) clamp(22px, 4vw, 36px);
+  position: relative;
+  width: min(100%, 160px);
+  aspect-ratio: 1;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 10px;
+  padding: 16px;
+  border: 1px solid var(--line);
+  background: var(--paper);
+  text-align: center;
   list-style: none;
   cursor: pointer;
 }
 .orders-panel > summary::-webkit-details-marker { display: none; }
 .orders-panel > summary:hover { background: #f6efe4; }
-.orders-chevron { flex-shrink: 0; margin-left: auto; }
+.orders-panel .panel-icon { flex: 0 0 42px; width: 42px; }
+.orders-panel h2 { font-size: 24px; }
+.orders-chevron { position: absolute; top: 10px; right: 10px; width: 18px; height: 18px; }
 .orders-panel[open] .orders-chevron { transform: rotate(180deg); }
 .orders-body {
   padding: clamp(16px, 3vw, 24px) clamp(22px, 4vw, 36px);
-  border-top: 1px solid var(--line);
+  margin-top: 10px;
+  border: 1px solid var(--line);
   background: #f4efe6;
 }
 #ordersStatus { margin: 0 0 12px; color: var(--muted); }
