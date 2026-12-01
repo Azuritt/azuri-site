@@ -242,3 +242,15 @@ footer { text-align: center; border-top: 1px solid var(--line); padding: 24px 16
 }
 .delivery-step[data-reached] { border-color: #805d40; }
 .delivery-step[aria-current="step"] { color: var(--ink); font-weight: 700; }
+
+.delivery-stage-icon {
+  display: block;
+  width: 21px;
+  height: 21px;
+  margin-bottom: 5px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.45;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
