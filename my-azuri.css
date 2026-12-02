@@ -260,7 +260,7 @@ footer { text-align: center; border-top: 1px solid var(--line); padding: 24px 16
   background: var(--paper);
   text-align: center;
 }
-.orders-empty .panel-icon { width: 46px; margin: 0 auto 14px; }
+.orders-empty .panel-icon { width: 46px; margin: 0 auto 14px; background: transparent; }
 .orders-empty h3 { margin: 0; font: 400 26px/1.2 var(--display); }
 .orders-empty p { color: var(--muted); }
 .orders-empty-link {
@@ -272,8 +272,7 @@ footer { text-align: center; border-top: 1px solid var(--line); padding: 24px 16
   margin-top: 20px;
   padding: 10px 18px;
   border: 1px solid var(--ink);
-  background: transparent;
   color: var(--ink);
   text-decoration: none;
 }
-.orders-empty-link:hover { text-decoration: underline; }
+.orders-empty-link:hover { background: #f6efe4; }
