@@ -99,6 +99,10 @@ async function loadOrders(userId) {
   const generation = ++orderGeneration;
   const list = $('ordersList');
   const status = $('ordersStatus');
+  const empty = $('ordersEmpty');
+  const collection = $('ordersCollection');
+  empty.hidden = true;
+  collection.hidden = false;
   list.replaceChildren();
   status.textContent = 'Loading orders…';
   try {
@@ -109,7 +113,9 @@ async function loadOrders(userId) {
     if (generation !== orderGeneration) return;
     if (error) throw error;
     if (!data.length) {
-      status.textContent = 'No account-linked orders yet.';
+      status.textContent = '';
+      collection.hidden = true;
+      empty.hidden = false;
       return;
     }
     list.replaceChildren(...data.map(renderOrder));
@@ -126,6 +132,8 @@ function setOrdersUser(userId) {
   $('ordersPanel').open = false;
   $('ordersList').replaceChildren();
   $('ordersStatus').textContent = '';
+  $('ordersEmpty').hidden = true;
+  $('ordersCollection').hidden = false;
 }
 
 $('ordersPanel').addEventListener('toggle', () => {

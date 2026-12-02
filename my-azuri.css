@@ -254,3 +254,13 @@ footer { text-align: center; border-top: 1px solid var(--line); padding: 24px 16
   stroke-linecap: round;
   stroke-linejoin: round;
 }
+.orders-empty {
+  padding: clamp(24px, 5vw, 40px) 16px;
+  border: 1px solid var(--line);
+  background: var(--paper);
+  text-align: center;
+}
+.orders-empty .panel-icon { width: 46px; margin: 0 auto 14px; }
+.orders-empty h3 { margin: 0; font: 400 26px/1.2 var(--display); }
+.orders-empty p { color: var(--muted); }
+.orders-empty .primary { display: inline-block; width: auto; text-decoration: none; }
