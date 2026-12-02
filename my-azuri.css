@@ -240,7 +240,11 @@ footer { text-align: center; border-top: 1px solid var(--line); padding: 24px 16
   line-height: 1.35;
   overflow-wrap: anywhere;
 }
-.delivery-step[data-reached] { border-color: #805d40; }
+.delivery-step[data-reached]:not([aria-current="step"]) { border-color: #805d40; }
+.delivery-step[aria-current="step"] {
+  border-image: linear-gradient(to right, #805d40 0 10.5px, var(--line) 10.5px 100%) 1;
+}
+.delivery-step[aria-current="step"]:last-child { border-image: none; border-color: #805d40; }
 .delivery-step[aria-current="step"] { color: var(--ink); font-weight: 700; }
 
 .delivery-stage-icon {
