@@ -272,7 +272,8 @@ footer { text-align: center; border-top: 1px solid var(--line); padding: 24px 16
   margin-top: 20px;
   padding: 10px 18px;
   border: 1px solid var(--ink);
+  background: transparent;
   color: var(--ink);
   text-decoration: none;
 }
-.orders-empty-link:hover { background: #f6efe4; }
+.orders-empty-link:hover { text-decoration: underline; }
