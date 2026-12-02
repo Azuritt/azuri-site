@@ -263,4 +263,16 @@ footer { text-align: center; border-top: 1px solid var(--line); padding: 24px 16
 .orders-empty .panel-icon { width: 46px; margin: 0 auto 14px; }
 .orders-empty h3 { margin: 0; font: 400 26px/1.2 var(--display); }
 .orders-empty p { color: var(--muted); }
-.orders-empty .primary { display: inline-block; width: auto; text-decoration: none; }
+.orders-empty-link {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 46px;
+  max-width: 100%;
+  margin-top: 20px;
+  padding: 10px 18px;
+  border: 1px solid var(--ink);
+  color: var(--ink);
+  text-decoration: none;
+}
+.orders-empty-link:hover { background: #f6efe4; }
