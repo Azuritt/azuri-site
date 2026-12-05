@@ -15,26 +15,23 @@ function createEarth(){
  const fs=`precision highp float;
  varying vec2 uv; uniform sampler2D land; uniform vec2 size; uniform vec2 orientation;
  float hash(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}
- float noise(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(hash(i),hash(i+vec2(1,0)),f.x),mix(hash(i+vec2(0,1)),hash(i+vec2(1,1)),f.x),f.y);}
- float fbm(vec2 p){return .54*noise(p)+.27*noise(p*2.03)+.13*noise(p*4.11)+.06*noise(p*8.17);}
  void main(){
  float radius=min(size.x,size.y)*.44;vec2 q=uv*size*.5/radius;float d=length(q);
- if(d>1.045){gl_FragColor=vec4(0.);return;}
- if(d>1.){float glow=exp(-(d-1.)*100.)*.38;gl_FragColor=vec4(.34,.56,.68,glow);return;}
+ if(d>1.09){gl_FragColor=vec4(0.);return;}
+ if(d>1.){float glow=exp(-(d-1.)*45.)*.65;gl_FragColor=vec4(.19,.39,1.,glow);return;}
  float z=sqrt(max(0.,1.-dot(q,q)));vec3 n=vec3(q,z);
- float t=orientation.y;float sinlat=q.y*cos(t)+z*sin(t);
- float phi=asin(clamp(sinlat,-1.,1.));float lambda=atan(q.x,z*cos(t)-q.y*sin(t))+orientation.x;
+ float t=orientation.y;float phi=asin(clamp(q.y*cos(t)+z*sin(t),-1.,1.));float lambda=atan(q.x,z*cos(t)-q.y*sin(t))+orientation.x;
  vec2 map=vec2(fract(lambda/6.2831853+.5),.5-phi/3.14159265);
- float l=texture2D(land,map).r;float coast=0.;
- vec2 px=vec2(.0014,.0028);
- coast=max(max(texture2D(land,map+vec2(px.x,0.)).r,texture2D(land,map-vec2(px.x,0.)).r),max(texture2D(land,map+vec2(0.,px.y)).r,texture2D(land,map-vec2(0.,px.y)).r));
- vec2 p=map*vec2(160.,80.);float relief=fbm(p);float detail=fbm(p*3.3);float latitude=abs(phi);
- vec3 sea=mix(vec3(.018,.055,.095),vec3(.045,.17,.23),relief);sea=mix(sea,vec3(.12,.31,.31),coast*.53);
- float desert=exp(-((latitude-.43)/.18)*((latitude-.43)/.18))*smoothstep(.38,.69,relief);
- vec3 ground=mix(vec3(.12,.23,.14),vec3(.34,.42,.22),relief);ground=mix(ground,vec3(.59,.45,.26),desert);ground*=.76+detail*.52;
- float ice=smoothstep(1.05,1.29,latitude+relief*.07);ground=mix(ground,vec3(.79,.86,.88),ice);sea=mix(sea,vec3(.65,.77,.8),smoothstep(1.38,1.49,latitude)*.85);
- vec3 color=mix(sea,ground,smoothstep(.18,.82,l));float clouds=smoothstep(.65,.82,fbm(map*vec2(85.,43.)+vec2(2.7,5.1)))*.36;color=mix(color,vec3(.84,.88,.89),clouds);
- vec3 light=normalize(vec3(-.55,.65,.85));float shade=max(dot(n,light),0.);color*=.31+.82*shade;float spec=pow(max(dot(reflect(-light,n),vec3(0.,0.,1.)),0.),35.)*(1.-l);color+=vec3(.18,.24,.28)*spec;float rim=pow(1.-z,3.);color=mix(color,vec3(.19,.37,.49),rim*.64);gl_FragColor=vec4(color,1.);
+ float l=texture2D(land,map).r;
+ vec2 grid=map*vec2(540.,270.);vec2 cell=floor(grid);vec2 dotpos=fract(grid)-.5;
+ float dots=1.-smoothstep(.14,.36,length(dotpos));float grain=hash(cell);
+ vec3 sea=vec3(.012,.025,.095)+vec3(.025,.045,.12)*(.5+.5*z);
+ vec3 ground=vec3(.075,.19,.59)+vec3(.10,.23,.39)*dots*(.65+.35*grain);
+ float lit=.42+.72*max(dot(n,normalize(vec3(-.55,.65,.85))),0.);
+ vec3 color=mix(sea,ground,smoothstep(.2,.8,l))*lit;
+ float rim=pow(1.-z,3.);color+=vec3(.12,.27,.85)*rim*.75;
+ float edge=exp(-max(0.,1.-d)*135.);color+=vec3(.24,.42,1.)*edge*.8;
+ gl_FragColor=vec4(color,1.);
  }`;
  function shader(type,source){const sh=gl.createShader(type);gl.shaderSource(sh,source);gl.compileShader(sh);if(!gl.getShaderParameter(sh,gl.COMPILE_STATUS))throw Error(gl.getShaderInfoLog(sh));return sh;}
  const program=gl.createProgram();gl.attachShader(program,shader(gl.VERTEX_SHADER,vs));gl.attachShader(program,shader(gl.FRAGMENT_SHADER,fs));gl.linkProgram(program);if(!gl.getProgramParameter(program,gl.LINK_STATUS))throw Error('Globe shader link failed');gl.useProgram(program);
@@ -46,7 +43,7 @@ function createEarth(){
 }
 const earth=createEarth();
 
-function draw(){const W=c.width,H=c.height,R=Math.min(W,H)*.44,X=W/2,Y=H/2;ctx.clearRect(0,0,W,H);const realistic=earth?.render(W,H,lon,lat);if(!realistic){const grad=ctx.createRadialGradient(X-R*.33,Y-R*.42,5,X,Y,R);grad.addColorStop(0,'#41413a');grad.addColorStop(1,'#121311');ctx.fillStyle=grad;ctx.beginPath();ctx.arc(X,Y,R,0,Math.PI*2);ctx.fill();}ctx.save();ctx.beginPath();ctx.arc(X,Y,R,0,Math.PI*2);ctx.clip();function line(pts,color,width){ctx.beginPath();let prev=false;for(const [a,b] of pts){const p=project(a,b,R,X,Y);if(p.z<0){prev=false;continue}if(prev)ctx.lineTo(p.x,p.y);else ctx.moveTo(p.x,p.y);prev=true;}ctx.strokeStyle=color;ctx.lineWidth=width;ctx.stroke();}if(!realistic){for(let l=-180;l<180;l+=20)line(Array.from({length:91},(_,i)=>[l,i*2-90]),'#ad9e8529',.8);for(let p=-60;p<=60;p+=20)line(Array.from({length:181},(_,i)=>[i*2-180,p]),'#ad9e8529',.8);for(const poly of outlines){const pts=[];for(let i=0;i<poly.length;i++){const a=poly[i],b=poly[(i+1)%poly.length];for(let j=0;j<16;j++)pts.push([a[0]+(b[0]-a[0])*j/16,a[1]+(b[1]-a[1])*j/16]);}pts.push(pts[0]);line(pts,'#b9ac92',1.35);}}for(const [k,n] of Object.entries(data)){if(!coords[k]||!n)continue;const p=project(...coords[k],R,X,Y);if(p.z<0)continue;const rr=Math.min(15,4+Math.sqrt(n)*2);ctx.save();ctx.shadowColor='#ffcc77';ctx.shadowBlur=15;ctx.fillStyle='#e9bd7930';ctx.beginPath();ctx.arc(p.x,p.y,rr+10,0,7);ctx.fill();ctx.strokeStyle='#e9bd79';ctx.beginPath();ctx.arc(p.x,p.y,rr+4,0,7);ctx.stroke();ctx.fillStyle='#f9d796';ctx.beginPath();ctx.arc(p.x,p.y,rr,0,7);ctx.fill();ctx.fillStyle='#f7e8ce';ctx.font='bold 13px Arial';ctx.shadowBlur=0;ctx.fillText(k+' · '+n,p.x+rr+5,p.y-rr-3);ctx.restore();}ctx.restore();ctx.beginPath();ctx.arc(X,Y,R,0,7);ctx.strokeStyle='#ac987777';ctx.lineWidth=1.5;ctx.stroke();dirty=false;}
+function draw(){const W=c.width,H=c.height,R=Math.min(W,H)*.44,X=W/2,Y=H/2;ctx.clearRect(0,0,W,H);const realistic=earth?.render(W,H,lon,lat);if(!realistic){const grad=ctx.createRadialGradient(X-R*.33,Y-R*.42,5,X,Y,R);grad.addColorStop(0,'#172d75');grad.addColorStop(1,'#080d2b');ctx.fillStyle=grad;ctx.beginPath();ctx.arc(X,Y,R,0,Math.PI*2);ctx.fill();}ctx.save();ctx.beginPath();ctx.arc(X,Y,R,0,Math.PI*2);ctx.clip();function line(pts,color,width){ctx.beginPath();let prev=false;for(const [a,b] of pts){const p=project(a,b,R,X,Y);if(p.z<0){prev=false;continue}if(prev)ctx.lineTo(p.x,p.y);else ctx.moveTo(p.x,p.y);prev=true;}ctx.strokeStyle=color;ctx.lineWidth=width;ctx.stroke();}if(!realistic){for(let l=-180;l<180;l+=20)line(Array.from({length:91},(_,i)=>[l,i*2-90]),'#ad9e8529',.8);for(let p=-60;p<=60;p+=20)line(Array.from({length:181},(_,i)=>[i*2-180,p]),'#ad9e8529',.8);for(const poly of outlines){const pts=[];for(let i=0;i<poly.length;i++){const a=poly[i],b=poly[(i+1)%poly.length];for(let j=0;j<16;j++)pts.push([a[0]+(b[0]-a[0])*j/16,a[1]+(b[1]-a[1])*j/16]);}pts.push(pts[0]);line(pts,'#628cff',1.35);}}for(const [k,n] of Object.entries(data)){if(!coords[k]||!n)continue;const p=project(...coords[k],R,X,Y);if(p.z<0)continue;const rr=Math.min(15,4+Math.sqrt(n)*2);ctx.save();ctx.shadowColor='#ffcc77';ctx.shadowBlur=15;ctx.fillStyle='#e9bd7930';ctx.beginPath();ctx.arc(p.x,p.y,rr+10,0,7);ctx.fill();ctx.strokeStyle='#e9bd79';ctx.beginPath();ctx.arc(p.x,p.y,rr+4,0,7);ctx.stroke();ctx.fillStyle='#f9d796';ctx.beginPath();ctx.arc(p.x,p.y,rr,0,7);ctx.fill();ctx.fillStyle='#f7e8ce';ctx.font='bold 13px Arial';ctx.shadowBlur=0;ctx.fillText(k+' · '+n,p.x+rr+5,p.y-rr-3);ctx.restore();}ctx.restore();ctx.beginPath();ctx.arc(X,Y,R,0,7);ctx.strokeStyle='#688aff99';ctx.lineWidth=1.5;ctx.stroke();dirty=false;}
 function tick(t){frame=0;if(panel.hidden||document.hidden||document.getElementById('adminContent').hidden)return;if(rotating&&!drag){if(last)lon+=Math.min(t-last,50)*.004;dirty=true;}last=t;if(dirty)draw();if(rotating||drag)frame=requestAnimationFrame(tick);}
 function kick(){if(!frame){last=0;frame=requestAnimationFrame(tick);}}
 function focus(k){if(!coords[k])return;[lon,lat]=coords[k];rotating=false;toggle.textContent='Resume rotation';dirty=true;kick();}
