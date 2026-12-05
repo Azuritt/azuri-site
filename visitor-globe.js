@@ -30,7 +30,7 @@ function createEarth(){
  coast=max(max(texture2D(land,map+vec2(px.x,0.)).r,texture2D(land,map-vec2(px.x,0.)).r),max(texture2D(land,map+vec2(0.,px.y)).r,texture2D(land,map-vec2(0.,px.y)).r));
  vec2 p=map*vec2(160.,80.);float relief=fbm(p);float detail=fbm(p*3.3);float latitude=abs(phi);
  vec3 sea=mix(vec3(.018,.055,.095),vec3(.045,.17,.23),relief);sea=mix(sea,vec3(.12,.31,.31),coast*.53);
- float desert=exp(-pow((latitude-.43)/.18,2.))*smoothstep(.38,.69,relief);
+ float desert=exp(-((latitude-.43)/.18)*((latitude-.43)/.18))*smoothstep(.38,.69,relief);
  vec3 ground=mix(vec3(.12,.23,.14),vec3(.34,.42,.22),relief);ground=mix(ground,vec3(.59,.45,.26),desert);ground*=.76+detail*.52;
  float ice=smoothstep(1.05,1.29,latitude+relief*.07);ground=mix(ground,vec3(.79,.86,.88),ice);sea=mix(sea,vec3(.65,.77,.8),smoothstep(1.38,1.49,latitude)*.85);
  vec3 color=mix(sea,ground,smoothstep(.18,.82,l));float clouds=smoothstep(.65,.82,fbm(map*vec2(85.,43.)+vec2(2.7,5.1)))*.36;color=mix(color,vec3(.84,.88,.89),clouds);
