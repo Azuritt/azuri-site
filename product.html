@@ -63,12 +63,12 @@ body.az-fit-open{overflow:hidden}
 #azFitDialog .af-brand{color:#795d47;font-size:10px;letter-spacing:.21em}
 #azFitDialog .af-head h2{font-size:39px}
 #azFitDialog .af-body{display:grid;grid-template-columns:minmax(0,39%) minmax(0,1fr);flex:1;min-height:0;overflow:hidden}
-#azFitDialog .af-visual{position:relative;display:flex;flex-direction:column;min-width:0;min-height:0;background:radial-gradient(ellipse at 50% 38%,#faf6ef 0%,#f4eee6 54%,#eae0d2 100%);border-right:1px solid var(--af-line);padding:25px 17px 22px;overflow:hidden}
+#azFitDialog .af-visual{position:relative;display:flex;flex-direction:column;min-width:0;min-height:0;background:#faf4f0;border-right:1px solid var(--af-line);padding:25px 17px 22px;overflow:hidden}
 #azFitDialog .af-visual-head{text-align:center;color:var(--af-muted);font:10px/1.5 Inter,Arial,sans-serif;letter-spacing:.13em;text-transform:uppercase;margin:0;flex:none}
-#azFitDialog .af-figure-stage{--af-scale-x:1;--af-scale-y:1;position:relative;display:flex;align-items:flex-end;justify-content:center;flex:1;min-height:0;margin:10px 0;isolation:isolate}
-#azFitDialog .af-figure-stage:after{content:'';position:absolute;inset:auto 12% 4% 12%;height:1px;background:#a58c6d65;z-index:-1}
-#azFitDialog .af-figure{display:block;position:absolute;width:78%;height:83%;bottom:4%;left:11%;object-fit:contain;object-position:center bottom;mix-blend-mode:multiply;transform-origin:center bottom;transform:scale(var(--af-scale-x),var(--af-scale-y));transition:transform .23s cubic-bezier(.2,.7,.2,1);pointer-events:none;user-select:none}
-#azFitDialog .af-ruler{position:absolute;left:5%;bottom:4%;height:calc(83% * var(--af-scale-y));width:10px;border-left:1px solid #b29a7e;transition:height .23s ease;background:repeating-linear-gradient(to top,#b29a7e 0 1px,transparent 1px 8.333%);background-size:5px 100%;background-repeat:no-repeat}
+#azFitDialog .af-figure-stage{--af-scale-x:1;--af-scale-y:1;position:relative;display:flex;align-items:flex-end;justify-content:center;flex:1;min-height:0;margin:10px 0}
+#azFitDialog .af-figure-stage:after{content:'';position:absolute;inset:auto 12% 4% 12%;height:1px;background:#a58c6d45;z-index:1}
+#azFitDialog .af-figure{display:block;position:absolute;width:100%;height:83%;bottom:4%;left:0;object-fit:contain;object-position:center bottom;mix-blend-mode:normal;mask-image:linear-gradient(to right,transparent,#000 15%,#000 85%,transparent);transform-origin:center bottom;transform:scale(var(--af-scale-x),var(--af-scale-y));transition:transform .23s cubic-bezier(.2,.7,.2,1);pointer-events:none;user-select:none}
+#azFitDialog .af-ruler{position:absolute;left:5%;bottom:4%;z-index:2;height:calc(83% * var(--af-scale-y));width:10px;border-left:1px solid #b29a7e;transition:height .23s ease;background:repeating-linear-gradient(to top,#b29a7e 0 1px,transparent 1px 8.333%);background-size:5px 100%;background-repeat:no-repeat}
 #azFitDialog .af-ruler:before,#azFitDialog .af-ruler:after{content:'';position:absolute;left:-3px;width:10px;height:1px;background:#927456}
 #azFitDialog .af-ruler:before{top:0}
 #azFitDialog .af-ruler:after{bottom:0}
@@ -90,7 +90,7 @@ body.az-fit-open{overflow:hidden}
 #azFitDialog .af-measure-head{margin-bottom:7px}
 #azFitDialog .af-measure-head label{font-weight:500;letter-spacing:.015em}
 #azFitDialog output{font-size:27px}
-#azFitDialog input[type=range]{--af-fill:50%;appearance:none;-webkit-appearance:none;height:34px;cursor:ew-resize}
+#azFitDialog input[type=range]{--af-fill:50%;appearance:none;-webkit-appearance:none;height:34px;border:0;box-shadow:none;cursor:ew-resize}
 #azFitDialog input[type=range]::-webkit-slider-runnable-track{height:3px;border-radius:2px;background:linear-gradient(to right,var(--af-ink) 0 var(--af-fill),#d9cfc2 var(--af-fill) 100%)}
 #azFitDialog input[type=range]::-webkit-slider-thumb{appearance:none;-webkit-appearance:none;width:18px;height:18px;border:3px solid #fbf8f2;border-radius:50%;margin-top:-7.5px;background:var(--af-ink);box-shadow:0 0 0 1px #8a6c50}
 #azFitDialog input[type=range]::-moz-range-track{height:3px;border-radius:2px;background:#d9cfc2}
@@ -113,7 +113,7 @@ body.az-fit-open{overflow:hidden}
 #azFitDialog .af-visual{position:sticky;top:0;z-index:2;display:grid;grid-template-columns:44% 1fr;grid-template-rows:auto 1fr;min-height:0;height:183px;padding:9px 18px 10px;border-right:0;border-bottom:1px solid var(--af-line);gap:0 14px}
 #azFitDialog .af-visual-head{grid-column:2;align-self:end;text-align:left;padding-top:8px;font-size:9px}
 #azFitDialog .af-figure-stage{grid-column:1;grid-row:1/3;margin:0}
-#azFitDialog .af-figure{width:78%;height:83%;left:11%}
+#azFitDialog .af-figure{width:100%;height:83%;left:0}
 #azFitDialog .af-ruler{left:8%;width:7px}
 #azFitDialog .af-visual-details{grid-column:2;grid-row:2;text-align:left;border-top:0;align-self:center;padding-top:0}
 #azFitDialog .af-visual-metrics{grid-template-columns:1fr;gap:7px;margin:8px 0}
