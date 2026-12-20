@@ -162,7 +162,9 @@ body.az-fit-open{overflow:hidden}
 @media(max-width:700px){
 #azFitDialog .af-body[data-step="0"]{display:grid;grid-template-columns:minmax(0,43%) minmax(0,1fr);grid-template-rows:auto auto auto;align-content:start;align-items:center;column-gap:18px;row-gap:22px;padding:26px 20px 28px;overflow-y:auto}
 #azFitDialog .af-body[data-step="0"] .af-scroll,#azFitDialog .af-body[data-step="0"] .af-step[data-af-step="0"]{display:contents}
-#azFitDialog .af-body[data-step="0"] .af-step h3{grid-column:1/-1;grid-row:1;font-size:34px;margin:0;line-height:1.12}
+#azFitDialog .af-body[data-step="0"] .af-measure-heading{grid-column:1/-1;grid-row:1;min-width:0}
+#azFitDialog .af-body[data-step="0"] .af-measure-heading .af-step-label{margin:0 0 6px}
+#azFitDialog .af-body[data-step="0"] .af-step h3{font-size:34px;margin:0;line-height:1.12}
 #azFitDialog .af-body[data-step="0"] .af-visual{position:relative;top:auto;z-index:auto;grid-column:1;grid-row:2;display:flex;flex-direction:column;justify-content:center;align-self:stretch;height:auto;min-height:270px;padding:10px 6px 9px;background:transparent;border:0;gap:0;overflow:visible}
 #azFitDialog .af-body[data-step="0"] .af-figure-stage{flex:1;min-height:240px;margin:0}
 #azFitDialog .af-body[data-step="0"] .af-figure{width:132%;height:85%;left:-16%;bottom:4%;mask-image:linear-gradient(to right,transparent,#000 13%,#000 87%,transparent)}
@@ -200,7 +202,7 @@ body.az-fit-open{overflow:hidden}
   </aside>  <div class="af-scroll" id="azFitScroll">
     <div class="af-product"><img id="azFitPhoto" alt="" hidden><div><strong>Élan Rib Knit Polo</strong><small id="azFitColour">Signature slim fit</small></div></div>
     <section class="af-step" data-af-step="0">
-      <h3 tabindex="-1">Your proportions.</h3>
+      <div class="af-measure-heading"><p class="af-step-label">Step 1 of 3 · Measurements</p><h3 tabindex="-1">Your proportions.</h3></div>
       <div class="af-measure-controls">
       <div class="af-measure"><div class="af-measure-head"><label for="azFitHeight">Height</label><output for="azFitHeight" id="azFitHeightValue">5 ft 9 in</output></div><input type="range" id="azFitHeight" min="57" max="81" value="69" step="1"><div class="af-range-labels"><span id="azFitHeightMin">4 ft 9 in</span><span id="azFitHeightMax">6 ft 9 in</span></div></div>
       <div class="af-measure"><div class="af-measure-head"><label for="azFitWeight">Weight</label><output for="azFitWeight" id="azFitWeightValue">154 lb</output></div><input type="range" id="azFitWeight" min="88" max="309" value="154" step="1"><div class="af-range-labels"><span id="azFitWeightMin">88 lb</span><span id="azFitWeightMax">309 lb</span></div></div>
@@ -208,7 +210,7 @@ body.az-fit-open{overflow:hidden}
       <p class="af-warning af-preview-note">Size estimates are provisional until final fitting trials are complete.</p>
     </section>
     <section class="af-step" data-af-step="1" hidden>
-      <h3 tabindex="-1">Make it your own.</h3>
+      <p class="af-step-label">Step 2 of 3 · Silhouette</p><h3 tabindex="-1">Make it your own.</h3>
       <fieldset><legend>Which describes your upper body?</legend><div class="af-options">
       <label class="af-option"><input type="radio" name="azFitShape" value="straight">Straighter torso</label>
       <label class="af-option"><input type="radio" name="azFitShape" value="shoulders">Broader shoulders</label>
@@ -222,7 +224,7 @@ body.az-fit-open{overflow:hidden}
       </div></fieldset><p class="af-desc">Élan is cut with a slim silhouette in every size.</p>
     </section>
     <section class="af-step" data-af-step="2" hidden>
-      <h3 tabindex="-1">Your size estimate.</h3>
+      <p class="af-step-label">Step 3 of 3 · Your fit</p><h3 tabindex="-1">Your size estimate.</h3>
       <div class="af-result" aria-live="polite"><p>Prototype recommendation</p><strong id="azFitSize">M</strong><div class="af-sizes" aria-hidden="true"><span>S</span><span>M</span><span>L</span><span>XL</span></div></div>
       <p class="af-desc" id="azFitSummary"></p><p class="af-warning" id="azFitWarning">This is an illustrative estimate, not a verified sizing recommendation. Compare the garment measurements before choosing a size. No size has been selected for you.</p>
     </section>
