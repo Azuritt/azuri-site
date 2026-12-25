@@ -128,3 +128,6 @@ footer small{font-size:9px;line-height:1.8;letter-spacing:.12em;padding-top:20px
 #closeBag::after,#closeOrder::after{transform:translate(-50%,-50%) rotate(-45deg)}
 #closeBag:focus,#closeOrder:focus{outline:none;box-shadow:none}
 #closeBag:focus-visible,#closeOrder:focus-visible{outline:1px solid #806047;outline-offset:3px}
+
+.admin-page .login .remember-admin{display:flex;align-items:center;gap:9px;cursor:pointer;margin:0 0 20px}
+.admin-page .login .remember-admin input{width:16px;height:16px;margin:0;padding:0;accent-color:#472c1e;cursor:pointer}

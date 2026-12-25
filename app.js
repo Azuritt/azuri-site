@@ -39,7 +39,8 @@ const $=id=>document.getElementById(id);
 const money=n=>'TT$'+Number(n).toLocaleString('en-TT',{minimumFractionDigits:2,maximumFractionDigits:2});
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 let cart=[];try{cart=JSON.parse(localStorage.getItem('azuriBagV2'))||[];if(!Array.isArray(cart))cart=[];cart=cart.filter(i=>products.some(p=>p.id===i.id)&&sizes.includes(i.size)&&Number.isInteger(i.qty)&&i.qty>0&&i.qty<=60);}catch{}
-let token=sessionStorage.getItem('azuriAdminToken')||'';
+let token='';
+try{token=sessionStorage.getItem('azuriAdminToken')||'';}catch{}
 async function api(path,options={},admin=false){if(!connected)throw Error('The order service is not connected yet. Please contact Azuri.');const r=await fetch(config.supabaseUrl.replace(/\/$/,'')+path,{...options,headers:{apikey:config.anonKey,...(admin?{Authorization:'Bearer '+token}:{}),'Content-Type':'application/json',...options.headers}});const result=await r.json().catch(()=>null);if(!r.ok)throw Error(result?.message||result?.msg||result?.error_description||'Unable to complete request. Please try again.');return result;}
 function notify(s){$('toast').textContent=s;$('toast').style.display='block';setTimeout(()=>$('toast').style.display='none',3500);}
 function saveBag(){localStorage.setItem('azuriBagV2',JSON.stringify(cart));renderBag();}
@@ -84,7 +85,7 @@ let selectedSize='S',productId=new URLSearchParams(location.search).get('product
 function renderProduct(){if(!$('productImage'))return;const p=products.find(x=>x.id===productId);$('productImage').src=p.image;$('productImage').alt='Élan in '+p.color;if($('productColor'))$('productColor').textContent=p.color;if($('productTitle'))$('productTitle').textContent='Élan Rib Knit Polo · '+p.color;$('productPrice').textContent=money(p.price);document.title='Élan · '+p.color+' — Azuri';$('colors').innerHTML=products.map(x=>`<button type="button" data-color="${x.id}" class="${x.id===productId?'selected':''}" aria-pressed="${x.id===productId}">${esc(x.color)}</button>`).join('');$('sizes').innerHTML=sizes.map(s=>`<button type="button" data-size="${s}" class="${s===selectedSize?'selected':''}" aria-pressed="${s===selectedSize}" ${connected&&!(p.stock[s]>0)?'disabled':''}>${s}</button>`).join('');$('addBag').disabled=connected&&!(p.stock[selectedSize]>0);$('stockNote').textContent=connected?(p.stock[selectedSize]>0?'Available in your selected size.':'This size is currently unavailable.'):'Stock availability will be confirmed when ordering opens.';}
 if($('colors')){$('colors').onclick=e=>{const b=e.target.closest('[data-color]');if(b){productId=b.dataset.color;history.replaceState(null,'','?product='+productId);renderProduct();}};$('sizes').onclick=e=>{const b=e.target.closest('[data-size]');if(b){selectedSize=b.dataset.size;renderProduct();}};$('addBag').onclick=()=>{const p=products.find(x=>x.id===productId),old=cart.find(x=>x.id===productId&&x.size===selectedSize),qty=(old?.qty||0)+1;if(qty>60||(connected&&qty>(p.stock[selectedSize]||0)))return notify('That quantity is not available.');if(old)old.qty++;else cart.push({id:productId,size:selectedSize,qty:1});saveBag();if(window.azuriBagNotice)window.azuriBagNotice.show(p,selectedSize);else notify('Added to your bag. Select Bag to view your items.');};}
 function renderProducts(){if($('products'))$('products').innerHTML=products.map(p=>`<a class="product-card" href="product.html?product=${p.id}"><img src="${esc(p.image)}" alt="Élan in ${esc(p.color)}"><div class="product-meta"><div><h3>Élan</h3><p>${esc(p.color)} · Slim fit polo</p></div><span>${money(p.price)}</span></div></a>`).join('');renderProduct();renderBag();}
-let orderRequestId=crypto.randomUUID();
+const orderRequestId=$('orderForm')?crypto.randomUUID():null;
 function showOrderConfirmation(id,email){
   const style=document.createElement('style');
   style.textContent=`.order-received-dialog{width:min(560px,calc(100vw - 32px));padding:48px 36px;text-align:center;background:#fbf8f2;color:#472c1e;border:1px solid #d9cbbb;box-shadow:0 24px 90px #241a1533}.order-received-dialog::backdrop{background:#241a15aa;backdrop-filter:blur(5px)}.order-received-dialog .confirmation-brand{width:105px;height:55px;object-fit:contain;margin-bottom:20px}.confirmation-mark{display:block;width:48px;height:48px;line-height:48px;border:1px solid #b7a38c;border-radius:50%;margin:0 auto 24px;font-size:23px}.order-received-dialog h2{font-family:Georgia,serif;font-size:clamp(32px,6vw,44px);margin:16px 0 20px}.order-received-dialog p{font-size:13px;line-height:1.8;color:#766b62}.order-received-dialog .eyebrow{font-size:10px;letter-spacing:.2em}.confirmation-reference{padding:18px 0;margin:24px 0;border-top:1px solid #ded5c8;border-bottom:1px solid #ded5c8}.confirmation-reference span{display:block;font-size:10px;letter-spacing:.12em;text-transform:uppercase;margin-bottom:8px}.confirmation-reference strong{font-size:12px;overflow-wrap:anywhere;font-weight:400}.order-received-dialog .button{display:block;width:100%;margin-top:28px;font:11px Inter,Arial,sans-serif;letter-spacing:.12em;text-transform:uppercase}.confirmation-email{overflow-wrap:anywhere}@media(max-width:400px){.order-received-dialog{padding:32px 22px}}`;
@@ -170,7 +171,112 @@ function bindDeliveryControls(order) {
 
 let orders=[];
 async function loadAdmin(){try{const [o,p]=await Promise.all([api('/rest/v1/orders?select=*&order=created_at.desc',{},true),api('/rest/v1/products?select=*&order=id',{},true)]);orders=o;products=p;$('loginForm').hidden=true;$('adminContent').hidden=false;$('logout').hidden=false;const paid=o.filter(x=>x.status==='Paid');$('metrics').innerHTML=[['Payments received',money(paid.reduce((s,x)=>s+Number(x.total),0))],['Order requests',o.length],['Units paid',paid.reduce((s,x)=>s+x.items.reduce((n,i)=>n+i.qty,0),0)],['Available stock',p.reduce((s,x)=>s+Object.values(x.stock).reduce((a,b)=>a+Number(b),0),0)]].map(([label,value])=>`<div class="metric"><span>${label}</span><strong>${value}</strong></div>`).join('');$('orders').innerHTML=o.length?o.map(x=>`<tr><td>${esc(x.id.slice(0,8))}</td><td>${esc(x.customer.firstName+' '+x.customer.lastName)}</td><td>${money(x.total)}</td><td>${esc(x.status)}</td><td><div class="order-actions"><button type="button" data-order="${x.id}">View</button><button type="button" class="order-delete" data-delete-order="${x.id}" aria-label="Delete order ${esc(x.id.slice(0,8))}">Delete</button></div></td></tr>`).join(''):'<tr><td colspan="5">No orders yet.</td></tr>';$('inventory').innerHTML=p.filter(x=>!x.product_name).map(x=>`<form class="inventory-row" data-product="${x.id}"><strong>Élan · ${esc(x.color)}</strong><label>Price (TTD)<input name="price" type="number" min="1" step=".01" value="${x.price}" required></label><div class="stock-inputs">${sizes.map(s=>`<label>${s}<input name="${s}" type="number" min="0" max="10000" step="1" value="${x.stock[s]||0}" required></label>`).join('')}</div><button>Save</button></form>`).join('');if(window.renderAzuriProducts)window.renderAzuriProducts(p);if(window.renderAzuriAnalytics)window.renderAzuriAnalytics(o,p);$('adminMessage').textContent='';window.dispatchEvent(new Event('azuri:admin-ready'));}catch(e){$('adminMessage').textContent=e.message;$('loginForm').hidden=false;$('adminContent').hidden=true;}}
-if($('loginForm')){if(!connected){$('adminMessage').textContent='Connect the database using SETUP.md before signing in.';$('loginForm').querySelector('button').disabled=true;}else if(token)loadAdmin();$('loginForm').onsubmit=async e=>{e.preventDefault();const b=e.target.querySelector('button');b.disabled=true;try{const v=Object.fromEntries(new FormData(e.target));const session=await api('/auth/v1/token?grant_type=password',{method:'POST',body:JSON.stringify(v)});if(session.user?.app_metadata?.azuri_admin!==true)throw Error('This account does not have admin access.');token=session.access_token;sessionStorage.setItem('azuriAdminToken',token);e.target.reset();await loadAdmin();}catch(err){$('adminMessage').textContent=err.message;}finally{b.disabled=false;}};$('refresh').onclick=loadAdmin;$('logout').onclick=async()=>{const b=$('logout');b.disabled=true;try{await window.azuriOrderPush?.disconnect();token='';sessionStorage.removeItem('azuriAdminToken');location.reload();}catch(e){$('adminMessage').textContent='Unable to disconnect notifications. Please try signing out again.';b.disabled=false;}};$('orders').onclick=async e=>{const remove=e.target.closest('[data-delete-order]');if(remove){const order=orders.find(x=>x.id===remove.dataset.deleteOrder);if(!order||remove.disabled)return;if(order.status==='Paid'){notify('Cancel a paid order before deleting it.');return;}if(!window.confirm('Permanently delete order '+order.id.slice(0,8).toUpperCase()+'?\n\n'+(order.status==='Cancelled'?'Its stock has already been released.':'Its reserved stock will be returned to inventory.')+'\n\nThis cannot be undone.'))return;remove.disabled=true;try{await api('/rest/v1/rpc/delete_order',{method:'POST',body:JSON.stringify({order_id:order.id})},true);await loadAdmin();notify('Order deleted.');}catch(error){$('adminMessage').textContent=error.message;remove.disabled=false;}return;}const b=e.target.closest('[data-order]');if(!b)return;const o=orders.find(x=>x.id===b.dataset.order);$('orderDetails').innerHTML=`<p><strong>${esc(o.id)}</strong></p><p>${esc(o.customer.firstName+' '+o.customer.lastName)}<br>${esc(o.customer.email)}<br>${esc(o.customer.phone)}<br>${esc(o.customer.address)}, ${esc(o.customer.city)}, ${esc(o.customer.country)}</p><p>${o.items.map(i=>`${i.qty} × ${esc(displayProductName(i.product_name||products.find(p=>p.id===i.id)?.product_name))} ${esc(i.color)} / ${esc(i.size)} · ${money(i.price*i.qty)}`).join('<br>')}</p><p>Merchandise subtotal: ${money(Number(o.total)-Number(o.delivery_fee||0))}<br>${o.delivery_fee==null?'Delivery quoted separately':'Delivery: '+money(o.delivery_fee)+'<br>Delivery area: '+esc(o.delivery_area)}<br><strong>Order total: ${money(o.total)}</strong><br>${esc(new Date(o.created_at).toLocaleString())}</p><label>Payment status<select id="orderStatus">${['Pending','Paid','Cancelled'].map(s=>`<option ${s===o.status?'selected':''}>${s}</option>`).join('')}</select></label><p id="statusError" role="status"></p><button class="button" id="saveStatus">Save payment status</button>${deliveryControls(o)}`;bindDeliveryControls(o);$('saveStatus').onclick=async()=>{const b=$('saveStatus');b.disabled=true;try{await api('/rest/v1/rpc/set_order_status',{method:'POST',body:JSON.stringify({order_id:o.id,new_status:$('orderStatus').value})},true);$('orderDialog').close();await loadAdmin();}catch(e){$('statusError').textContent=e.message;}finally{b.disabled=false;}};$('orderDialog').showModal();};$('closeOrder').onclick=()=>$('orderDialog').close();$('inventory').onsubmit=async e=>{e.preventDefault();const f=e.target,b=f.querySelector('button');b.disabled=true;try{const v=Object.fromEntries(new FormData(f)),stock=Object.fromEntries(sizes.map(s=>[s,Number(v[s])]));await api('/rest/v1/products?id=eq.'+encodeURIComponent(f.dataset.product),{method:'PATCH',body:JSON.stringify({price:Number(v.price),stock})},true);notify('Stock and price updated.');await loadAdmin();}catch(err){$('adminMessage').textContent=err.message;}finally{b.disabled=false;}};}
+if($('loginForm')){
+ const form=$('loginForm');
+ const submit=form.querySelector('button');
+ const sessionKey='azuri-admin-auth';
+ let auth;
+ let signingOut=false;
+ function setAdminToken(value){
+  token=value;
+  // Dashboard extensions read the current access token from this tab.
+  if(value)sessionStorage.setItem('azuriAdminToken',value);
+  else sessionStorage.removeItem('azuriAdminToken');
+ }
+ function isAdmin(session){
+  return session?.user?.app_metadata?.azuri_admin===true;
+ }
+ async function adminAuth(){
+  if(auth)return auth;
+  if(!window.supabase)await new Promise((resolve,reject)=>{
+   const script=document.createElement('script');
+   const fail=()=>reject(Error('Remember me is unavailable. Uncheck it and sign in again.'));
+   const timer=setTimeout(fail,10000);
+   script.onload=()=>{clearTimeout(timer);resolve();};
+   script.onerror=()=>{clearTimeout(timer);fail();};
+   script.src='https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.89.0/dist/umd/supabase.js';
+   document.head.appendChild(script);
+  });
+  auth=window.supabase.createClient(config.supabaseUrl,config.anonKey,{
+   auth:{storageKey:sessionKey,detectSessionInUrl:false}
+  }).auth;
+  auth.onAuthStateChange((event,session)=>{
+   if(event==='SIGNED_OUT'||event==='TOKEN_REFRESHED'){
+    setAdminToken(isAdmin(session)?session.access_token:'');
+    if(!token&&!signingOut&&!$('adminContent').hidden)location.reload();
+   }
+  });
+  return auth;
+ }
+ async function restoreAdmin(){
+  submit.disabled=true;
+  try{
+   $('adminMessage').textContent='';
+   if(sessionStorage.getItem(sessionKey))setAdminToken('');
+   if(localStorage.getItem(sessionKey)){
+    setAdminToken('');
+    const {data,error}=await (await adminAuth()).getSession();
+    if(error)throw error;
+    if(isAdmin(data.session)){
+     sessionStorage.setItem(sessionKey,'remembered');
+     setAdminToken(data.session.access_token);
+    }
+    else if(data.session)await auth.signOut({scope:'local'});
+   }
+   if(token)await loadAdmin();
+  }catch(err){$('adminMessage').textContent=err.message;}
+  finally{submit.disabled=false;}
+ }
+ if(!connected){
+  $('adminMessage').textContent='Connect the database using SETUP.md before signing in.';
+  submit.disabled=true;
+ }else restoreAdmin();
+ form.onsubmit=async e=>{
+  e.preventDefault();
+  submit.disabled=true;
+  submit.textContent='Signing in…';
+  $('adminMessage').textContent='Signing in…';
+  try{
+   const credentials=Object.fromEntries(new FormData(form));
+   const remember=$('rememberAdmin').checked;
+   if(remember)await adminAuth();
+   const session=await api('/auth/v1/token?grant_type=password',{method:'POST',body:JSON.stringify(credentials)});
+   if(!isAdmin(session))throw Error('This account does not have admin access.');
+   if(remember){
+    const {data,error}=await auth.setSession(session);
+    if(error)throw error;
+    if(!isAdmin(data.session)){
+     await auth.signOut({scope:'local'});
+     throw Error('This account does not have admin access.');
+    }
+    sessionStorage.setItem(sessionKey,'remembered');
+    setAdminToken(data.session.access_token);
+   }else{
+    if(auth)await auth.signOut({scope:'local'});
+    sessionStorage.removeItem(sessionKey);
+    try{localStorage.removeItem(sessionKey);}catch{}
+    setAdminToken(session.access_token);
+   }
+   form.reset();
+   await loadAdmin();
+  }catch(err){$('adminMessage').textContent=err.message;}
+  finally{submit.disabled=false;submit.textContent='Sign in';}
+ };
+ $('refresh').onclick=loadAdmin;
+ $('logout').onclick=async()=>{
+  signingOut=true;
+  $('logout').disabled=true;
+  try{await window.azuriOrderPush?.disconnect();}
+  catch(e){console.warn('Unable to disconnect notifications',e);}
+  try{await auth?.signOut({scope:'local'});}
+  finally{
+   sessionStorage.removeItem(sessionKey);
+   try{localStorage.removeItem(sessionKey);}catch{}
+   setAdminToken('');
+   location.reload();
+  }
+ };
+ $('orders').onclick=async e=>{const remove=e.target.closest('[data-delete-order]');if(remove){const order=orders.find(x=>x.id===remove.dataset.deleteOrder);if(!order||remove.disabled)return;if(order.status==='Paid'){notify('Cancel a paid order before deleting it.');return;}if(!window.confirm('Permanently delete order '+order.id.slice(0,8).toUpperCase()+'?\n\n'+(order.status==='Cancelled'?'Its stock has already been released.':'Its reserved stock will be returned to inventory.')+'\n\nThis cannot be undone.'))return;remove.disabled=true;try{await api('/rest/v1/rpc/delete_order',{method:'POST',body:JSON.stringify({order_id:order.id})},true);await loadAdmin();notify('Order deleted.');}catch(error){$('adminMessage').textContent=error.message;remove.disabled=false;}return;}const b=e.target.closest('[data-order]');if(!b)return;const o=orders.find(x=>x.id===b.dataset.order);$('orderDetails').innerHTML=`<p><strong>${esc(o.id)}</strong></p><p>${esc(o.customer.firstName+' '+o.customer.lastName)}<br>${esc(o.customer.email)}<br>${esc(o.customer.phone)}<br>${esc(o.customer.address)}, ${esc(o.customer.city)}, ${esc(o.customer.country)}</p><p>${o.items.map(i=>`${i.qty} × ${esc(displayProductName(i.product_name||products.find(p=>p.id===i.id)?.product_name))} ${esc(i.color)} / ${esc(i.size)} · ${money(i.price*i.qty)}`).join('<br>')}</p><p>Merchandise subtotal: ${money(Number(o.total)-Number(o.delivery_fee||0))}<br>${o.delivery_fee==null?'Delivery quoted separately':'Delivery: '+money(o.delivery_fee)+'<br>Delivery area: '+esc(o.delivery_area)}<br><strong>Order total: ${money(o.total)}</strong><br>${esc(new Date(o.created_at).toLocaleString())}</p><label>Payment status<select id="orderStatus">${['Pending','Paid','Cancelled'].map(s=>`<option ${s===o.status?'selected':''}>${s}</option>`).join('')}</select></label><p id="statusError" role="status"></p><button class="button" id="saveStatus">Save payment status</button>${deliveryControls(o)}`;bindDeliveryControls(o);$('saveStatus').onclick=async()=>{const b=$('saveStatus');b.disabled=true;try{await api('/rest/v1/rpc/set_order_status',{method:'POST',body:JSON.stringify({order_id:o.id,new_status:$('orderStatus').value})},true);$('orderDialog').close();await loadAdmin();}catch(e){$('statusError').textContent=e.message;}finally{b.disabled=false;}};$('orderDialog').showModal();};$('closeOrder').onclick=()=>$('orderDialog').close();$('inventory').onsubmit=async e=>{e.preventDefault();const f=e.target,b=f.querySelector('button');b.disabled=true;try{const v=Object.fromEntries(new FormData(f)),stock=Object.fromEntries(sizes.map(s=>[s,Number(v[s])]));await api('/rest/v1/products?id=eq.'+encodeURIComponent(f.dataset.product),{method:'PATCH',body:JSON.stringify({price:Number(v.price),stock})},true);notify('Stock and price updated.');await loadAdmin();}catch(err){$('adminMessage').textContent=err.message;}finally{b.disabled=false;}};}
 renderProducts();if(connected&&!$('loginForm'))api('/rest/v1/products?select=*&order=id').then(p=>{p=p.filter(x=>['ivory','navy','black'].includes(x.id));if(p.length!==3)throw Error('The collection is not configured.');products=p;checkoutStockReady=true;renderProducts();}).catch(e=>{notify('Live stock could not be loaded. Please try again.');if($('addBag'))$('addBag').disabled=true;if($('placeOrder'))$('placeOrder').disabled=true;});
 
 if($('fitGuideToggle')){const trigger=$('fitGuideToggle'),guide=$('fitGuide');trigger.onclick=()=>{if(guide.matches(':popover-open')){guide.hidePopover();return;}const r=trigger.getBoundingClientRect();const width=Math.min(640,window.innerWidth-24);guide.style.width=width+'px';guide.style.left=Math.max(12,Math.min(r.right-width,window.innerWidth-width-12))+'px';guide.style.top=Math.min(r.bottom+20,Math.max(12,window.innerHeight-340))+'px';guide.showPopover();};guide.addEventListener('toggle',e=>trigger.setAttribute('aria-expanded',String(e.newState==='open')));window.addEventListener('resize',()=>{if(guide.matches(':popover-open'))guide.hidePopover();});}
