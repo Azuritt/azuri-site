@@ -49,7 +49,19 @@ async function adminDeadline(work,message){
   })]);
  }finally{clearTimeout(timer);}
 }
-async function api(path,options={},admin=false){if(!connected)throw Error('The order service is not connected yet. Please contact Azuri.');const r=await fetch(config.supabaseUrl.replace(/\/$/,'')+path,{...options,headers:{apikey:config.anonKey,...(admin?{Authorization:'Bearer '+token}:{}),'Content-Type':'application/json',...options.headers}});const result=await r.json().catch(()=>null);if(!r.ok)throw Error(result?.message||result?.msg||result?.error_description||'Unable to complete request. Please try again.');return result;}
+async function readApiResponse(response){
+ const result=await response.json().catch(()=>null);
+ if(!response.ok)throw Error(result?.message||result?.msg||result?.error_description||'Unable to complete request. Please try again.');
+ return result;
+}
+async function api(path,options={},admin=false){
+ if(!connected)throw Error('The order service is not connected yet. Please contact Azuri.');
+ const response=await fetch(config.supabaseUrl.replace(/\/$/,'')+path,{
+  ...options,
+  headers:{apikey:config.anonKey,...(admin?{Authorization:'Bearer '+token}:{}),'Content-Type':'application/json',...options.headers}
+ });
+ return readApiResponse(response);
+}
 function notify(s){$('toast').textContent=s;$('toast').style.display='block';setTimeout(()=>$('toast').style.display='none',3500);}
 function saveBag(){localStorage.setItem('azuriBagV2',JSON.stringify(cart));renderBag();}
 function subtotal(){return cart.reduce((n,i)=>n+products.find(p=>p.id===i.id).price*i.qty,0);}
@@ -178,7 +190,12 @@ function bindDeliveryControls(order) {
 }
 
 let orders=[];
-async function loadAdmin(){try{const [o,p]=await adminDeadline(Promise.all([api('/rest/v1/orders?select=*&order=created_at.desc',{},true),api('/rest/v1/products?select=*&order=id',{},true)]),'Dashboard data took too long to load. Reload to retry.');orders=o;products=p;$('loginForm').hidden=true;$('adminContent').hidden=false;$('logout').hidden=false;const paid=o.filter(x=>x.status==='Paid');$('metrics').innerHTML=[['Payments received',money(paid.reduce((s,x)=>s+Number(x.total),0))],['Order requests',o.length],['Units paid',paid.reduce((s,x)=>s+x.items.reduce((n,i)=>n+i.qty,0),0)],['Available stock',p.reduce((s,x)=>s+Object.values(x.stock).reduce((a,b)=>a+Number(b),0),0)]].map(([label,value])=>`<div class="metric"><span>${label}</span><strong>${value}</strong></div>`).join('');$('orders').innerHTML=o.length?o.map(x=>`<tr><td>${esc(x.id.slice(0,8))}</td><td>${esc(x.customer.firstName+' '+x.customer.lastName)}</td><td>${money(x.total)}</td><td>${esc(x.status)}</td><td><div class="order-actions"><button type="button" data-order="${x.id}">View</button><button type="button" class="order-delete" data-delete-order="${x.id}" aria-label="Delete order ${esc(x.id.slice(0,8))}">Delete</button></div></td></tr>`).join(''):'<tr><td colspan="5">No orders yet.</td></tr>';$('inventory').innerHTML=p.filter(x=>!x.product_name).map(x=>`<form class="inventory-row" data-product="${x.id}"><strong>Élan · ${esc(x.color)}</strong><label>Price (TTD)<input name="price" type="number" min="1" step=".01" value="${x.price}" required></label><div class="stock-inputs">${sizes.map(s=>`<label>${s}<input name="${s}" type="number" min="0" max="10000" step="1" value="${x.stock[s]||0}" required></label>`).join('')}</div><button>Save</button></form>`).join('');if(window.renderAzuriProducts)window.renderAzuriProducts(p);if(window.renderAzuriAnalytics)window.renderAzuriAnalytics(o,p);$('adminMessage').textContent='';window.dispatchEvent(new Event('azuri:admin-ready'));}catch(e){$('adminMessage').textContent=e.message;$('loginForm').hidden=false;$('adminContent').hidden=true;}}
+async function loadAdmin(){try{const [o,p]=await adminDeadline(Promise.all([api('/rest/v1/orders?select=*&order=created_at.desc',{},true),api('/rest/v1/products?select=*&order=id',{},true)]),'Dashboard data took too long to load. Reload to retry.');orders=o;products=p;$('loginForm').hidden=true;$('adminContent').hidden=false;$('logout').hidden=false;const paid=o.filter(x=>x.status==='Paid');$('metrics').innerHTML=[['Payments received',money(paid.reduce((s,x)=>s+Number(x.total),0))],['Order requests',o.length],['Units paid',paid.reduce((s,x)=>s+x.items.reduce((n,i)=>n+i.qty,0),0)],['Available stock',p.reduce((s,x)=>s+Object.values(x.stock).reduce((a,b)=>a+Number(b),0),0)]].map(([label,value])=>`<div class="metric"><span>${label}</span><strong>${value}</strong></div>`).join('');$('orders').innerHTML=o.length?o.map(x=>`<tr><td>${esc(x.id.slice(0,8))}</td><td>${esc(x.customer.firstName+' '+x.customer.lastName)}</td><td>${money(x.total)}</td><td>${esc(x.status)}</td><td><div class="order-actions"><button type="button" data-order="${x.id}">View</button><button type="button" class="order-delete" data-delete-order="${x.id}" aria-label="Delete order ${esc(x.id.slice(0,8))}">Delete</button></div></td></tr>`).join(''):'<tr><td colspan="5">No orders yet.</td></tr>';$('inventory').innerHTML=p.filter(x=>!x.product_name).map(x=>`<form class="inventory-row" data-product="${x.id}"><strong>Élan · ${esc(x.color)}</strong><label>Price (TTD)<input name="price" type="number" min="1" step=".01" value="${x.price}" required></label><div class="stock-inputs">${sizes.map(s=>`<label>${s}<input name="${s}" type="number" min="0" max="10000" step="1" value="${x.stock[s]||0}" required></label>`).join('')}</div><button>Save</button></form>`).join('');
+ const warnings=[];
+ try{window.renderAzuriProducts?.(p);}catch{warnings.push('Product editor unavailable.');}
+ try{window.renderAzuriAnalytics?.(o,p);}catch{warnings.push('Sales chart unavailable.');}
+ $('adminMessage').textContent=warnings.join(' ');
+ window.dispatchEvent(new Event('azuri:admin-ready'));}catch(e){$('adminMessage').textContent=e.message;$('loginForm').hidden=false;$('adminContent').hidden=true;}}
 if($('loginForm')){
  const form=$('loginForm');
  const submit=form.querySelector('button');
@@ -193,6 +210,25 @@ if($('loginForm')){
  }
  function isAdmin(session){
   return session?.user?.app_metadata?.azuri_admin===true;
+ }
+ async function signInAdmin({email,password}){
+  // Supabase accepts its public publishable key in the query string. A string
+  // body and no custom headers let Safari send a single CORS request.
+  const endpoint=new URL('/auth/v1/token',config.supabaseUrl);
+  endpoint.searchParams.set('grant_type','password');
+  endpoint.searchParams.set('apikey',config.anonKey);
+  const controller=new AbortController();
+  const failure='Sign-in service did not respond. Switch between Wi-Fi and mobile data, then try again.';
+  try{
+   const request=fetch(endpoint.href,{
+    method:'POST',credentials:'omit',redirect:'error',referrerPolicy:'no-referrer',
+    signal:controller.signal,body:JSON.stringify({email,password})
+   }).then(readApiResponse);
+   return await adminDeadline(request,failure);
+  }catch(err){
+   if(err instanceof TypeError)throw Error(failure);
+   throw err;
+  }finally{controller.abort();}
  }
  async function adminAuth(){
   if(auth)return auth;
@@ -243,16 +279,14 @@ if($('loginForm')){
  }else restoreAdmin();
  form.onsubmit=async e=>{
   e.preventDefault();
+  if(submit.disabled)return;
   submit.disabled=true;
   submit.textContent='Signing in…';
   $('adminMessage').textContent='Signing in…';
   try{
    const credentials=Object.fromEntries(new FormData(form));
    const remember=$('rememberAdmin').checked;
-   const session=await adminDeadline(
-    api('/auth/v1/token?grant_type=password',{method:'POST',body:JSON.stringify(credentials)}),
-    'Sign-in service did not respond. Check your connection and try again.'
-   );
+   const session=await signInAdmin(credentials);
    if(!isAdmin(session))throw Error('This account does not have admin access.');
    setAdminToken(session.access_token);
    sessionStorage.removeItem(sessionKey);
@@ -274,7 +308,7 @@ if($('loginForm')){
    $('adminMessage').textContent='Signed in. Loading dashboard…';
    await loadAdmin();
    if(!$('adminContent').hidden){
-    $('adminMessage').textContent=warning;
+    if(warning)$('adminMessage').textContent=[warning,$('adminMessage').textContent].join(' ').trim();
     if(remember&&!warning)adminAuth().catch(()=>{
      $('adminMessage').textContent='Signed in. Automatic session refresh is unavailable.';
     });

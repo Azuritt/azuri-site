@@ -1,7 +1,13 @@
 /* Paid merchandise analytics. Dates use the store's Trinidad & Tobago timezone. */
 (function(root){
   const productLabel=name=>/^(?:élan|elan)\s+i$/i.test(String(name||'').trim())?'Élan':String(name||'Élan');
-  const dayKey=date=>new Intl.DateTimeFormat('en-CA',{timeZone:'America/Port_of_Spain',year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date(date));
+  const storeDay=new Intl.DateTimeFormat('en-CA',{timeZone:'America/Port_of_Spain',year:'numeric',month:'2-digit',day:'2-digit'});
+  function dayKey(date){
+    // Locale-specific separators and field order are unsuitable for ISO date keys.
+    const parts={};
+    for(const {type,value} of storeDay.formatToParts(new Date(date)))parts[type]=value;
+    return parts.year+'-'+parts.month+'-'+parts.day;
+  }
   function summarize(orders,days,now=new Date(),productName="",catalogue=[]){
     const today=dayKey(now),end=new Date(today+'T12:00:00Z'),buckets=[];
     for(let n=days-1;n>=0;n--){const d=new Date(end);d.setUTCDate(d.getUTCDate()-n);buckets.push({date:d.toISOString().slice(0,10),revenue:0,units:0});}
@@ -20,7 +26,7 @@
     const days=Number(document.getElementById('analyticsRange').value),data=summarize(source,days,new Date(),document.getElementById('analyticsProduct').value,catalogue),svg=document.getElementById('revenueGraph');
     document.getElementById('chartRevenue').textContent=cash(data.total);
     document.getElementById('chartUnits').textContent=data.units+' units';
-    document.getElementById('chartPeriod').textContent=short(data.buckets[0].date)+' – '+short(data.buckets.at(-1).date);
+    document.getElementById('chartPeriod').textContent=short(data.buckets[0].date)+' – '+short(data.buckets[data.buckets.length-1].date);
     const width=620,height=220,left=66,right=16,top=20,bottom=36,max=Math.max(1,...data.buckets.map(b=>b.revenue)),scale=Math.pow(10,Math.floor(Math.log10(max))),ceiling=Math.ceil(max/scale)*scale;
     const x=i=>left+i*(width-left-right)/(days-1),y=n=>height-bottom-n*(height-top-bottom)/ceiling;
     const NS='http://www.w3.org/2000/svg';svg.replaceChildren();
